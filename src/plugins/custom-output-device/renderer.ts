@@ -39,24 +39,36 @@ export const renderer = createRenderer<
   {
     options?: CustomOutputPluginConfig;
     audioContext?: AudioContext;
-    audioCanPlayHandler: (event: CustomEvent<Compressor>) => Promise<void>;
+    boundAudioCanPlayHandler?: ((event: Event) => void) | null;
+    audioCanPlayHandler: (event: CustomEvent<{ audioContext: AudioContext }>) => Promise<void>;
   },
   CustomOutputPluginConfig
 >({
+  boundAudioCanPlayHandler: null,
   async audioCanPlayHandler({ detail: { audioContext } }) {
     this.audioContext = audioContext;
-    await updateSinkId(audioContext, this.options!.output);
+    if (this.options?.output) {
+      await updateSinkId(audioContext, this.options.output);
+    }
   },
 
   async onPlayerApiReady(_: MusicPlayer, context) {
     this.options = await context.getConfig();
-    await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+    try {
+      await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+    } catch {
+      // Ignore if user denies or permission not granted
+    }
     navigator.mediaDevices.ondevicechange = async () =>
       await updateDeviceList(context);
 
+    this.boundAudioCanPlayHandler = (e: Event) => {
+      this.audioCanPlayHandler(e as CustomEvent<{ audioContext: AudioContext }>);
+    };
+
     document.addEventListener(
       'peard:audio-can-play',
-      this.audioCanPlayHandler,
+      this.boundAudioCanPlayHandler,
       {
         once: true,
         passive: true,
@@ -66,10 +78,13 @@ export const renderer = createRenderer<
   },
 
   stop() {
-    document.removeEventListener(
-      'peard:audio-can-play',
-      this.audioCanPlayHandler,
-    );
+    if (this.boundAudioCanPlayHandler) {
+      document.removeEventListener(
+        'peard:audio-can-play',
+        this.boundAudioCanPlayHandler,
+      );
+      this.boundAudioCanPlayHandler = null;
+    }
     navigator.mediaDevices.ondevicechange = null;
   },
 

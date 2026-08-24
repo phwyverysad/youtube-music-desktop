@@ -30,20 +30,26 @@ export const loadTrackerBlockerEngine = async (
           write: promises.writeFile,
         }
       : undefined;
-  const tbSources = TbSourcesSchema.safeParse(
-    await (
-      await net.fetch(
-        'https://raw.githubusercontent.com/organization/tb-list/refs/heads/main/tb.json',
-      )
-    ).json(),
-  );
+  let defaultTbList: string[] = [];
+  try {
+    const response = await net.fetch(
+      'https://raw.githubusercontent.com/organization/tb-list/refs/heads/main/tb.json',
+    );
+    if (response.ok) {
+      const parsed = TbSourcesSchema.safeParse(await response.json());
+      if (parsed.success) {
+        defaultTbList = parsed.data.tb;
+      }
+    }
+  } catch (err) {
+    console.warn('Failed to fetch remote tracker blocker list, using defaults:', err);
+  }
+
   const lists = [
     ...((disableDefaultLists && !Array.isArray(disableDefaultLists)) ||
     (Array.isArray(disableDefaultLists) && disableDefaultLists.length > 0)
       ? []
-      : tbSources.success
-        ? tbSources.data.tb
-        : []),
+      : defaultTbList),
     ...additionalBlockLists,
   ];
 

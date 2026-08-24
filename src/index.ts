@@ -402,11 +402,16 @@ async function createMainWindow() {
     const scaledX = windowX;
     const scaledY = windowY;
 
+    const halfWidth = scaledWidth / 2;
+    const halfHeight = scaledHeight / 2;
+    const centerX = scaledX + halfWidth;
+    const centerY = scaledY + halfHeight;
+
     if (
-      scaledX + (scaledWidth / 2) < display.bounds.x - 8 || // Left
-      scaledX + (scaledWidth / 2) > display.bounds.x + display.bounds.width || // Right
+      centerX < display.bounds.x - 8 || // Left
+      centerX > display.bounds.x + display.bounds.width || // Right
       scaledY < display.bounds.y - 8 || // Top
-      scaledY + (scaledHeight / 2) > display.bounds.y + display.bounds.height // Bottom
+      centerY > display.bounds.y + display.bounds.height // Bottom
     ) {
       // Window is offscreen
       if (is.dev()) {

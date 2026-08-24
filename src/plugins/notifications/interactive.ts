@@ -151,6 +151,24 @@ export default (
     ${getButtons(isPaused)}
 </toast>`;
 
+  const escapeXml = (unsafe: string = '') =>
+    unsafe.replace(/[<>&'"]/g, (c) => {
+      switch (c) {
+        case '<':
+          return '&lt;';
+        case '>':
+          return '&gt;';
+        case '&':
+          return '&amp;';
+        case '\'':
+          return '&apos;';
+        case '"':
+          return '&quot;';
+        default:
+          return c;
+      }
+    });
+
   const xmlImage = (
     { title, artist, isPaused }: SongInfo,
     imgSrc: string,
@@ -159,8 +177,8 @@ export default (
     toast(
       `\
             <image id="1" src="${imgSrc}" name="Image" ${placement}/>
-            <text id="1">${title}</text>
-            <text id="2">${artist}</text>\
+            <text id="1">${escapeXml(title)}</text>
+            <text id="2">${escapeXml(artist)}</text>\
 `,
       isPaused ?? false,
     );
@@ -181,8 +199,8 @@ export default (
             <text>ㅤ</text>
             <group>
                 <subgroup>
-                    <text hint-style="body">${songInfo.title}</text>
-                    <text hint-style="captionSubtle">${songInfo.artist}</text>
+                    <text hint-style="body">${escapeXml(songInfo.title)}</text>
+                    <text hint-style="captionSubtle">${escapeXml(songInfo.artist)}</text>
                 </subgroup>
                 ${xmlMoreData(songInfo)}
             </group>\
@@ -194,7 +212,7 @@ export default (
 <subgroup hint-textStacking="bottom">
     ${
       album
-        ? `<text hint-style="captionSubtle" hint-wrap="true" hint-align="right">${album}</text>`
+        ? `<text hint-style="captionSubtle" hint-wrap="true" hint-align="right">${escapeXml(album)}</text>`
         : ''
     }
     <text hint-style="captionSubtle" hint-wrap="true" hint-align="right">${secondsToMinutes(
@@ -214,8 +232,8 @@ export default (
                 <subgroup hint-weight="1" hint-textStacking="center">
                     <text hint-align="center" hint-style="${titleFontPicker(
                       title,
-                    )}">${title}</text>
-                    <text hint-align="center" hint-style="SubtitleSubtle">${artist}</text>
+                    )}">${escapeXml(title)}</text>
+                    <text hint-align="center" hint-style="SubtitleSubtle">${escapeXml(artist)}</text>
                 </subgroup>
             </group>
             <image id="1" src="${imgSrc}" name="Image"  hint-removeMargin="true" />\
@@ -235,8 +253,8 @@ export default (
                 <subgroup hint-weight="1" hint-textStacking="center">
                     <text hint-align="center" hint-style="${titleFontPicker(
                       title,
-                    )}">${title}</text>
-                    <text hint-align="center" hint-style="SubtitleSubtle">${artist}</text>
+                    )}">${escapeXml(title)}</text>
+                    <text hint-align="center" hint-style="SubtitleSubtle">${escapeXml(artist)}</text>
                 </subgroup>
             </group>\
 `,

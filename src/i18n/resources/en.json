@@ -417,6 +417,14 @@
         }
       }
     },
+    "adblocker": {
+      "description": "Block all audio/video ads, banners, and premium popups for seamless playback",
+      "menu": {
+        "auto-skip": "Auto-skip video ads",
+        "block-network": "Block ad network requests"
+      },
+      "name": "Ad Blocker"
+    },
     "compact-sidebar": {
       "description": "Always set the sidebar in compact mode",
       "name": "Compact Sidebar"
@@ -471,7 +479,17 @@
       },
       "description": "Show your friends what you listen to with Rich Presence",
       "menu": {
+        "activity-type": {
+          "label": "Activity Type",
+          "submenu": {
+            "listening": "Listening to music (LISTENING TO...)",
+            "playing": "Playing a game (PLAYING A GAME)"
+          }
+        },
         "auto-reconnect": "Auto reconnect",
+        "buttons": {
+          "label": "Action Buttons"
+        },
         "clear-activity": "Clear activity",
         "clear-activity-after-timeout": "Clear activity after timeout",
         "connected": "Connected",
@@ -479,6 +497,7 @@
         "hide-duration-left": "Hide duration left",
         "hide-github-button": "Hide GitHub link Button",
         "play-on-application": "Play on {{applicationName}}",
+        "set-custom-client-id": "Set Custom Client ID",
         "set-inactivity-timeout": "Set inactivity timeout",
         "set-status-display-type": {
           "label": "Status text",
@@ -487,14 +506,34 @@
             "artist": "Listening to {artist}",
             "title": "Listening to {song title}"
           }
+        },
+        "show-album-in-state": "Show album in status (Artist • Album)",
+        "show-artist-button": "Show Artist channel button",
+        "show-github-button": "Show GitHub repository button",
+        "show-small-image": "Show YouTube Music badge icon",
+        "time-display": {
+          "label": "Time Display",
+          "submenu": {
+            "elapsed": "Elapsed time (00:00 elapsed)",
+            "none": "Hidden",
+            "remaining": "Remaining time (00:00 left)"
+          }
         }
       },
       "name": "Discord Rich Presence",
       "prompt": {
+        "set-custom-client-id": {
+          "label": "Enter custom Discord Application Client ID (leave empty to use default):",
+          "title": "Set Custom Client ID"
+        },
         "set-inactivity-timeout": {
           "label": "Enter inactivity timeout in seconds:",
           "title": "Set inactivity timeout"
         }
+      },
+      "state": {
+        "paused": "Paused",
+        "playing": "Playing"
       }
     },
     "do-not-track": {

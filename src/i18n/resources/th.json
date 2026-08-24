@@ -417,6 +417,14 @@
       },
       "name": "นาฬิกา"
     },
+    "adblocker": {
+      "description": "บล็อกโฆษณาทั้งหมด ทั้งภาพและเสียง แบนเนอร์ และป๊อปอัปแจ้งเตือน ฟังเพลงได้ต่อเนื่องไม่มีสะดุด",
+      "menu": {
+        "auto-skip": "ข้ามโฆษณาวิดีโออัตโนมัติ",
+        "block-network": "บล็อกการโหลดโฆษณาผ่านเครือข่าย"
+      },
+      "name": "บล็อกโฆษณา (Ad Blocker)"
+    },
     "compact-sidebar": {
       "description": "ตั้งค่าแถบข้างให้อยู่ในโหมดกระชับเสมอ",
       "name": "แถบข้างแบบกระชับ"
@@ -471,7 +479,17 @@
       },
       "description": "แสดงให้เพื่อนเห็นว่าคุณกำลังฟังอะไรด้วย Rich Presence บนดิสคอร์ด",
       "menu": {
+        "activity-type": {
+          "label": "ประเภทกิจกรรม",
+          "submenu": {
+            "listening": "กำลังฟังเพลง (LISTENING TO...)",
+            "playing": "กำลังเล่นเกม (PLAYING A GAME)"
+          }
+        },
         "auto-reconnect": "เชื่อมต่อใหม่โดยอัตโนมัติ",
+        "buttons": {
+          "label": "ปุ่มการดำเนินการ"
+        },
         "clear-activity": "ล้างกิจกรรม",
         "clear-activity-after-timeout": "ล้างกิจกรรมหลังจากหมดเวลา",
         "connected": "เชื่อมต่อแล้ว",
@@ -479,6 +497,7 @@
         "hide-duration-left": "ซ่อนระยะเวลาที่เหลือ",
         "hide-github-button": "ซ่อนปุ่มลิงก์ GitHub",
         "play-on-application": "เล่นบน {{applicationName}}",
+        "set-custom-client-id": "ตั้งค่า Custom Client ID",
         "set-inactivity-timeout": "ตั้งระยะเวลาไม่มีกิจกรรม",
         "set-status-display-type": {
           "label": "ข้อความสถานะ",
@@ -487,14 +506,34 @@
             "artist": "กำลังฟัง {ชื่อนักร้อง}",
             "title": "กำลังฟัง {ชื่อเพลง}"
           }
+        },
+        "show-album-in-state": "แสดงชื่ออัลบั้มในสถานะ (ศิลปิน • อัลบั้ม)",
+        "show-artist-button": "แสดงปุ่มช่องศิลปิน",
+        "show-github-button": "แสดงปุ่มลิงก์ GitHub",
+        "show-small-image": "แสดงไอคอนสัญลักษณ์ YouTube Music",
+        "time-display": {
+          "label": "การแสดงเวลา",
+          "submenu": {
+            "elapsed": "เวลาที่เล่นไปแล้ว (00:00 elapsed)",
+            "none": "ซ่อนเวลา",
+            "remaining": "เวลาที่เหลือ (00:00 left)"
+          }
         }
       },
       "name": "แสดงกิจกรรมบนดิสคอร์ด",
       "prompt": {
+        "set-custom-client-id": {
+          "label": "ป้อน Discord Application Client ID ที่กำหนดเอง (เว้นว่างไว้เพื่อใช้ค่าเริ่มต้น):",
+          "title": "ตั้งค่า Custom Client ID"
+        },
         "set-inactivity-timeout": {
           "label": "ป้อนระยะเวลาไม่มีกิจกรรมเป็นวินาที:",
           "title": "ตั้งระยะเวลาไม่มีกิจกรรม"
         }
+      },
+      "state": {
+        "paused": "หยุดชั่วคราว",
+        "playing": "กำลังเล่น"
       }
     },
     "do-not-track": {

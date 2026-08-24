@@ -1,4 +1,4 @@
-import { createSignal, onMount } from 'solid-js';
+import { createSignal } from 'solid-js';
 import { render } from 'solid-js/web';
 
 import { t } from '@/i18n';
@@ -78,9 +78,8 @@ export default createPlugin({
       };
       this.updateTime = updateTime;
 
-      onMount(() => {
-        this.interval = setInterval(updateTime, 1000);
-      });
+      updateTime();
+      this.interval = setInterval(updateTime, 1000);
 
       render(
         () => (

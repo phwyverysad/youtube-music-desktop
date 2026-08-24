@@ -1,0 +1,12 @@
+/* Hide Ad overlays, banners, and Premium popups */
+ytmusic-mealbar-promo-renderer,
+ytmusic-upsell-dialog-renderer,
+.ytmusic-mealbar-promo-renderer,
+#ad-iframe,
+.ad-container,
+.ytp-ad-overlay-container,
+.ytp-ad-message-container,
+#player-ads,
+ytmusic-banner-promo-renderer {
+  display: none !important;
+}

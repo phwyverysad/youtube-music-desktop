@@ -36,8 +36,20 @@ win:
         - ia32
         - arm64
   compression: maximum
+nsis:
+  perMachine: true
+  oneClick: true
+  allowToChangeInstallationDirectory: false
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  runAfterFinish: true
 nsisWeb:
-  runAfterFinish: false
+  perMachine: true
+  oneClick: true
+  allowToChangeInstallationDirectory: false
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  runAfterFinish: true
 linux:
   icon: assets/generated/icons/png
   category: AudioVideo

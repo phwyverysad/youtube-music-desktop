@@ -15,6 +15,8 @@ export default createPlugin<
   {
     config: DisableAutoPlayPluginConfig | null;
     api: MusicPlayer | null;
+    boundEventListener: ((event: Event) => void) | null;
+    boundTimeUpdateListener: ((e: Event) => void) | null;
     eventListener: (event: CustomEvent<VideoDataChanged>) => void;
     timeUpdateListener: (e: Event) => void;
   },
@@ -47,18 +49,22 @@ export default createPlugin<
   renderer: {
     config: null,
     api: null,
+    boundEventListener: null,
+    boundTimeUpdateListener: null,
     eventListener(event: CustomEvent<VideoDataChanged>) {
-      if (this.config?.applyOnce) {
-        document.removeEventListener('videodatachange', this.eventListener);
+      if (this.config?.applyOnce && this.boundEventListener) {
+        document.removeEventListener('videodatachange', this.boundEventListener);
       }
 
       if (event.detail.name === 'dataloaded') {
         this.api?.pauseVideo();
-        document
-          .querySelector<HTMLVideoElement>('video')
-          ?.addEventListener('timeupdate', this.timeUpdateListener, {
-            once: true,
-          });
+        if (this.boundTimeUpdateListener) {
+          document
+            .querySelector<HTMLVideoElement>('video')
+            ?.addEventListener('timeupdate', this.boundTimeUpdateListener, {
+              once: true,
+            });
+        }
       }
     },
     timeUpdateListener(e: Event) {
@@ -71,11 +77,17 @@ export default createPlugin<
     },
     onPlayerApiReady(api) {
       this.api = api;
+      this.boundEventListener = (e: Event) =>
+        this.eventListener(e as CustomEvent<VideoDataChanged>);
+      this.boundTimeUpdateListener = (e: Event) => this.timeUpdateListener(e);
 
-      document.addEventListener('videodatachange', this.eventListener);
+      document.addEventListener('videodatachange', this.boundEventListener);
     },
     stop() {
-      document.removeEventListener('videodatachange', this.eventListener);
+      if (this.boundEventListener) {
+        document.removeEventListener('videodatachange', this.boundEventListener);
+        this.boundEventListener = null;
+      }
     },
     onConfigChange(newConfig) {
       this.config = newConfig;

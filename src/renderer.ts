@@ -33,6 +33,8 @@ let api: (Element & MusicPlayer) | null = null;
 let isPluginLoaded = false;
 let isApiLoaded = false;
 let firstDataLoaded = false;
+let globalAudioContext: AudioContext | null = null;
+let globalAudioSource: MediaElementAudioSourceNode | null = null;
 
 registerWindowDefaultTrustedTypePolicy();
 
@@ -309,10 +311,12 @@ async function onApiLoaded() {
     },
   );
 
-  const video = document.querySelector('video')!;
-  const audioContext = new AudioContext();
-  const audioSource = audioContext.createMediaElementSource(video);
-  audioSource.connect(audioContext.destination);
+  const video = document.querySelector<HTMLVideoElement>('video');
+  if (video && !globalAudioSource) {
+    globalAudioContext = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
+    globalAudioSource = globalAudioContext.createMediaElementSource(video);
+    globalAudioSource.connect(globalAudioContext.destination);
+  }
 
   for (const [id, plugin] of Object.entries(getAllLoadedRendererPlugins())) {
     if (typeof plugin.renderer !== 'function') {
@@ -331,28 +335,30 @@ async function onApiLoaded() {
   }
 
   const audioCanPlayEventDispatcher = () => {
-    document.dispatchEvent(
-      new CustomEvent('peard:audio-can-play', {
-        detail: {
-          audioContext,
-          audioSource,
-        },
-      }),
-    );
+    if (globalAudioContext && globalAudioSource) {
+      document.dispatchEvent(
+        new CustomEvent('peard:audio-can-play', {
+          detail: {
+            audioContext: globalAudioContext,
+            audioSource: globalAudioSource,
+          },
+        }),
+      );
+    }
   };
 
   const loadstartListener = () => {
     // Emit "audioCanPlay" for each video
-    video.addEventListener('canplaythrough', audioCanPlayEventDispatcher, {
+    video?.addEventListener('canplaythrough', audioCanPlayEventDispatcher, {
       once: true,
     });
   };
 
-  if (video.readyState === 4 /* HAVE_ENOUGH_DATA (loaded) */) {
+  if (video && video.readyState === 4 /* HAVE_ENOUGH_DATA (loaded) */) {
     audioCanPlayEventDispatcher();
   }
 
-  video.addEventListener('loadstart', loadstartListener, { passive: true });
+  video?.addEventListener('loadstart', loadstartListener, { passive: true });
 
   window.ipcRenderer.send('peard:player-api-loaded');
 

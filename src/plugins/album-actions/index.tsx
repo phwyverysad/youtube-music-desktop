@@ -157,7 +157,7 @@ export default createPlugin<
             case 'dislike':
               if (size > 0) {
                 setShowDislike(true);
-                setDislikeMaskSize(`100% ${100 - ((size / listsLength) * 100)}%`);
+                setDislikeMaskSize(`100% ${100 - (size / listsLength) * 100}%`);
               } else {
                 setShowDislike(false);
               }
@@ -166,7 +166,7 @@ export default createPlugin<
               if (size > 0) {
                 setShowUnDislike(true);
                 setUnDislikeMaskSize(
-                  `100% ${100 - ((size / listsLength) * 100)}%`,
+                  `100% ${100 - (size / listsLength) * 100}%`,
                 );
               } else {
                 setShowUnDislike(false);
@@ -175,7 +175,7 @@ export default createPlugin<
             case 'like':
               if (size > 0) {
                 setShowLike(true);
-                setLikeMaskSize(`100% ${100 - ((size / listsLength) * 100)}%`);
+                setLikeMaskSize(`100% ${100 - (size / listsLength) * 100}%`);
               } else {
                 setShowLike(false);
               }
@@ -183,7 +183,7 @@ export default createPlugin<
             case 'unlike':
               if (size > 0) {
                 setShowUnLike(true);
-                setUnLikeMaskSize(`100% ${100 - ((size / listsLength) * 100)}%`);
+                setUnLikeMaskSize(`100% ${100 - (size / listsLength) * 100}%`);
               } else {
                 setShowUnLike(false);
               }
@@ -193,11 +193,11 @@ export default createPlugin<
       }
       const menuParent =
         document.querySelector('#action-buttons')?.parentElement;
-      if (menuParent && !document.querySelector('.like-menu')) {
+      if (menuParent && !document.querySelector('#ytmd-album-action-buttons')) {
         const menu = document.createElement('div');
         menu.id = 'ytmd-album-action-buttons';
         menu.className =
-          'action-buttons style-scope ytmusic-responsive-header-renderer';
+          'like-menu action-buttons style-scope ytmusic-responsive-header-renderer';
 
         menuParent.insertBefore(
           menu,
@@ -262,6 +262,8 @@ export default createPlugin<
     stop() {
       this.observer?.disconnect();
       this.changeObserver?.disconnect();
+      this.loadObserver?.disconnect();
+      document.querySelector('#ytmd-album-action-buttons')?.remove();
       for (const button of document.querySelectorAll('.like-menu')) {
         button.remove();
       }

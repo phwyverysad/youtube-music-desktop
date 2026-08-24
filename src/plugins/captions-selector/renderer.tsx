@@ -37,6 +37,7 @@ export default createRenderer<
     captionTrackList: LanguageOptions[] | null;
     api: MusicPlayer | null;
     config: CaptionsSelectorConfig | null;
+    boundVideoChangeListener: (() => void) | null;
     videoChangeListener: () => void;
   },
   CaptionsSelectorConfig
@@ -44,22 +45,23 @@ export default createRenderer<
   captionTrackList: null,
   api: null,
   config: null,
+  boundVideoChangeListener: null,
   videoChangeListener() {
     if (this.config?.disableCaptions) {
-      setTimeout(() => this.api!.unloadModule('captions'), 100);
+      setTimeout(() => this.api?.unloadModule('captions'), 100);
       setHidden(true);
       return;
     }
 
-    this.api!.loadModule('captions');
+    this.api?.loadModule('captions');
 
     setTimeout(() => {
       this.captionTrackList =
-        this.api!.getOption('captions', 'tracklist') ?? [];
+        this.api?.getOption('captions', 'tracklist') ?? [];
 
-      if (this.config!.autoload && this.config!.lastCaptionsCode) {
+      if (this.config?.autoload && this.config.lastCaptionsCode) {
         this.api?.setOption('captions', 'track', {
-          languageCode: this.config!.lastCaptionsCode,
+          languageCode: this.config.lastCaptionsCode,
         });
       }
 
@@ -71,17 +73,19 @@ export default createRenderer<
   },
   stop() {
     this.api?.unloadModule('captions');
-    document
-      .querySelector('video')
-      ?.removeEventListener('peard:src-changed', this.videoChangeListener);
-    if (this.captionsSettingsButton) {
+    if (this.boundVideoChangeListener) {
       document
-        .querySelector('.right-controls-buttons')
-        ?.removeChild(this.captionsSettingsButton);
+        .querySelector('video')
+        ?.removeEventListener('peard:src-changed', this.boundVideoChangeListener);
+      this.boundVideoChangeListener = null;
+    }
+    if (this.captionsSettingsButton) {
+      this.captionsSettingsButton.remove();
     }
   },
   onPlayerApiReady(playerApi, { ipc, setConfig }) {
     this.api = playerApi;
+    this.boundVideoChangeListener = this.videoChangeListener.bind(this);
 
     render(
       () => (
@@ -95,14 +99,15 @@ export default createRenderer<
                 const currentCaptionTrack =
                   playerApi.getOption<LanguageOptions>('captions', 'track');
 
-                let currentIndex = currentCaptionTrack
-                  ? this.captionTrackList.indexOf(
-                      this.captionTrackList.find(
-                        (track) =>
-                          track.languageCode ===
-                          currentCaptionTrack.languageCode,
-                      )!,
+                const foundTrack = currentCaptionTrack
+                  ? this.captionTrackList.find(
+                      (track) =>
+                        track.languageCode ===
+                        currentCaptionTrack.languageCode,
                     )
+                  : undefined;
+                let currentIndex: number | null = foundTrack
+                  ? this.captionTrackList.indexOf(foundTrack)
                   : null;
 
                 const captionLabels = [
@@ -156,7 +161,7 @@ export default createRenderer<
 
     document
       .querySelector('video')
-      ?.addEventListener('peard:src-changed', this.videoChangeListener);
+      ?.addEventListener('peard:src-changed', this.boundVideoChangeListener);
   },
   onConfigChange(newConfig) {
     this.config = newConfig;

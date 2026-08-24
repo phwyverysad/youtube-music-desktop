@@ -467,8 +467,7 @@ export class Queue {
         if (event.type === 'ADD_AUTOMIX_ITEMS') return;
       }
 
-      const fakeContext = {
-        ...this.queue,
+      const fakeContext = Object.assign(Object.create(this.queue), {
         queue: {
           ...this.queue.queue,
           store: {
@@ -476,7 +475,7 @@ export class Queue {
             dispatch: this.originalDispatch,
           },
         },
-      };
+      });
       this.originalDispatch?.call(
         fakeContext,
         event as {

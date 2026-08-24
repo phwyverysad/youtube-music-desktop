@@ -143,17 +143,37 @@ export const backend = createBackend<BackendType, AuthProxyConfig>({
       return;
     }
 
+    if (data.length < 7) {
+      clientSocket.write(
+        Buffer.from([0x05, 0x01, 0x00, 0x01, 0, 0, 0, 0, 0, 0]),
+      );
+      clientSocket.end();
+      return;
+    }
+
     if (atyp === 0x01) {
       // IPv4
+      if (data.length < 10) {
+        clientSocket.end();
+        return;
+      }
       targetHost = `${data[4]}.${data[5]}.${data[6]}.${data[7]}`;
       targetPort = data.readUInt16BE(8);
     } else if (atyp === 0x03) {
       // Domain
       const hostLen = data[4];
+      if (data.length < 5 + hostLen + 2) {
+        clientSocket.end();
+        return;
+      }
       targetHost = data.subarray(5, 5 + hostLen).toString();
       targetPort = data.readUInt16BE(5 + hostLen);
     } else if (atyp === 0x04) {
       // IPv6
+      if (data.length < 22) {
+        clientSocket.end();
+        return;
+      }
       const ipv6Buffer = data.subarray(4, 20);
       targetHost = Array.from(new Array(8), (_, i) =>
         ipv6Buffer.readUInt16BE(i * 2).toString(16),

@@ -17,6 +17,7 @@ export default createPlugin<
     captionTrackList: LanguageOptions[] | null;
     api: MusicPlayer | null;
     config: CaptionsSelectorConfig | null;
+    boundVideoChangeListener: (() => void) | null;
     videoChangeListener: () => void;
   },
   CaptionsSelectorConfig

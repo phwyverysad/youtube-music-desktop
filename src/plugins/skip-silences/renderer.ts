@@ -30,7 +30,16 @@ const getMaxVolume = (
   return maxVolume;
 };
 
+let isLooperActive = false;
+let looperTimeout: NodeJS.Timeout | null = null;
+
 const audioCanPlayListener = (e: CustomEvent<Compressor>) => {
+  if (looperTimeout) {
+    clearTimeout(looperTimeout);
+    looperTimeout = null;
+  }
+  isLooperActive = true;
+
   const video = document.querySelector('video');
   const { audioContext } = e.detail;
   const sourceNode = e.detail.audioSource;
@@ -45,7 +54,9 @@ const audioCanPlayListener = (e: CustomEvent<Compressor>) => {
   sourceNode.connect(analyser);
 
   const looper = () => {
-    setTimeout(() => {
+    if (!isLooperActive) return;
+    looperTimeout = setTimeout(() => {
+      if (!isLooperActive) return;
       const currentVolume = getMaxVolume(analyser, fftBins);
 
       let history = 0;
@@ -124,6 +135,12 @@ export const onRendererLoad = async ({
 };
 
 export const onRendererUnload = () => {
+  isLooperActive = false;
+  if (looperTimeout) {
+    clearTimeout(looperTimeout);
+    looperTimeout = null;
+  }
+
   document.removeEventListener('peard:audio-can-play', audioCanPlayListener);
 
   if (playOrSeekHandler) {

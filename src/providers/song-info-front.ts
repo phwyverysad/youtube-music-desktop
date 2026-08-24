@@ -35,17 +35,36 @@ export const setupSeekedListener = singleton(() => {
 });
 
 export const setupTimeChangedListener = singleton(() => {
+  const notifyTimeChanged = (currentTime: number) => {
+    const rounded = Math.floor(currentTime);
+    if (songInfo.elapsedSeconds !== rounded) {
+      songInfo.elapsedSeconds = rounded;
+      window.ipcRenderer.send('peard:time-changed', rounded);
+    }
+  };
+
   const progressObserver = new MutationObserver((mutations) => {
     for (const mutation of mutations) {
       const target = mutation.target as Node & { value: string };
       const numberValue = Number(target.value);
-      window.ipcRenderer.send('peard:time-changed', numberValue);
-      songInfo.elapsedSeconds = numberValue;
+      if (!isNaN(numberValue)) {
+        notifyTimeChanged(numberValue);
+      }
     }
   });
   const progressBar = document.querySelector('#progress-bar');
   if (progressBar) {
     progressObserver.observe(progressBar, { attributeFilter: ['value'] });
+  }
+
+  const video = document.querySelector<HTMLVideoElement>('video');
+  if (video) {
+    video.addEventListener('timeupdate', () => {
+      notifyTimeChanged(video.currentTime);
+    });
+    video.addEventListener('seeked', () => {
+      notifyTimeChanged(video.currentTime);
+    });
   }
 });
 
@@ -193,6 +212,10 @@ export const setupAutoPlayChangedListener = singleton(() => {
 });
 
 export const setupSongInfo = (api: MusicPlayer) => {
+  // Initialize listeners immediately
+  setupTimeChangedListener();
+  setupSeekedListener();
+
   window.ipcRenderer.on('peard:setup-time-changed-listener', () => {
     setupTimeChangedListener();
   });
@@ -226,12 +249,9 @@ export const setupSongInfo = (api: MusicPlayer) => {
   });
 
   const playPausedHandler = (e: Event, status: string) => {
-    if (
-      e.target instanceof HTMLVideoElement &&
-      Math.round(e.target.currentTime) > 0
-    ) {
+    if (e.target instanceof HTMLVideoElement) {
       window.ipcRenderer.send('peard:play-or-paused', {
-        isPaused: status === 'pause',
+        isPaused: status === 'pause' || e.target.paused,
         elapsedSeconds: Math.floor(e.target.currentTime),
       });
     }
@@ -240,6 +260,35 @@ export const setupSongInfo = (api: MusicPlayer) => {
   const playPausedHandlers = {
     playing: (e: Event) => playPausedHandler(e, 'playing'),
     pause: (e: Event) => playPausedHandler(e, 'pause'),
+  };
+
+  const seekedHandler = (e: Event) => {
+    if (e.target instanceof HTMLVideoElement) {
+      const currentSeconds = Math.floor(e.target.currentTime);
+      songInfo.elapsedSeconds = currentSeconds;
+      window.ipcRenderer.send('peard:seeked', currentSeconds);
+    }
+  };
+
+  const timeUpdateHandler = (e: Event) => {
+    if (e.target instanceof HTMLVideoElement) {
+      const rounded = Math.floor(e.target.currentTime);
+      if (songInfo.elapsedSeconds !== rounded) {
+        songInfo.elapsedSeconds = rounded;
+        window.ipcRenderer.send('peard:time-changed', rounded);
+      }
+    }
+  };
+
+  const attachVideoListeners = (video: HTMLVideoElement) => {
+    for (const status of ['playing', 'pause'] as const) {
+      video.removeEventListener(status, playPausedHandlers[status]);
+      video.addEventListener(status, playPausedHandlers[status]);
+    }
+    video.removeEventListener('seeked', seekedHandler);
+    video.addEventListener('seeked', seekedHandler);
+    video.removeEventListener('timeupdate', timeUpdateHandler);
+    video.addEventListener('timeupdate', timeUpdateHandler);
   };
 
   const videoEventDispatcher = async (
@@ -278,9 +327,8 @@ export const setupSongInfo = (api: MusicPlayer) => {
       const video = document.querySelector<HTMLVideoElement>('video');
       video?.dispatchEvent(srcChangedEvent);
 
-      for (const status of ['playing', 'pause'] as const) {
-        // for fix issue that pause event not fired
-        video?.addEventListener(status, playPausedHandlers[status]);
+      if (video) {
+        attachVideoListeners(video);
       }
 
       clearVideoTimeout(videoData.videoId);
@@ -301,9 +349,7 @@ export const setupSongInfo = (api: MusicPlayer) => {
   const video = document.querySelector('video');
 
   if (video) {
-    for (const status of ['playing', 'pause'] as const) {
-      video.addEventListener(status, playPausedHandlers[status]);
-    }
+    attachVideoListeners(video);
 
     if (!isNaN(video.duration)) {
       const {
@@ -349,8 +395,13 @@ export const setupSongInfo = (api: MusicPlayer) => {
       playerOverlay?.playerOverlayRenderer?.browserMediaSession?.browserMediaSessionRenderer?.album?.runs?.at(
         0,
       )?.text;
-    data.videoDetails.elapsedSeconds = 0;
-    data.videoDetails.isPaused = false;
+
+    const currentVideo = document.querySelector<HTMLVideoElement>('video');
+    data.videoDetails.elapsedSeconds =
+      currentVideo && !isNaN(currentVideo.currentTime)
+        ? Math.floor(currentVideo.currentTime)
+        : 0;
+    data.videoDetails.isPaused = currentVideo ? currentVideo.paused : false;
 
     window.ipcRenderer.send('peard:video-src-changed', data);
   }

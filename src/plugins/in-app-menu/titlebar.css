@@ -6,7 +6,7 @@
 /* original style */
 ytmusic-app-layout {
   overflow: auto scroll;
-  height: calc(100vh - var(--menu-bar-height, 36px));
+  height: calc(100vh - var(--menu-bar-height, 32px));
 
   /* fixes laggy list scrolling in large playlists */
   backface-visibility: hidden;
@@ -15,7 +15,7 @@ ytmusic-app-layout#layout {
   --ytmusic-nav-bar-offset: 0px;
 }
 ytmusic-app-layout > #content {
-  padding-top: var(--menu-bar-height, 36px);
+  padding-top: var(--menu-bar-height, 32px);
 }
 
 ytmusic-app-layout::-webkit-scrollbar {
@@ -27,42 +27,71 @@ ytmusic-app-layout::-webkit-scrollbar-thumb {
 
 ytmusic-app-layout > [slot='nav-bar'],
 #nav-bar-background.ytmusic-app-layout {
-  top: var(--menu-bar-height, 36px) !important;
+  top: var(--menu-bar-height, 32px) !important;
 }
 #nav-bar-divider.ytmusic-app-layout {
   top: calc(
-    var(--ytmusic-nav-bar-height) + var(--menu-bar-height, 36px)
+    var(--ytmusic-nav-bar-height, 64px) + var(--menu-bar-height, 32px)
   ) !important;
 }
+
+/* Guide / Drawer / Sidebar positioning to prevent overlap under navbar */
+#guide-spacer.ytmusic-app,
+#mini-guide-spacer.ytmusic-app,
+ytmusic-app #guide-spacer,
+ytmusic-app #mini-guide-spacer,
 ytmusic-app[is-bauhaus-sidenav-enabled] #guide-spacer.ytmusic-app,
-ytmusic-app[is-bauhaus-sidenav-enabled] #mini-guide-spacer.ytmusic-app {
+ytmusic-app[is-bauhaus-sidenav-enabled] #mini-guide-spacer.ytmusic-app,
+ytmusic-app-layout #guide-spacer,
+ytmusic-app-layout #mini-guide-spacer {
   margin-top: calc(
-    var(--ytmusic-nav-bar-height) + var(--menu-bar-height, 36px)
+    var(--ytmusic-nav-bar-height, 64px) + var(--menu-bar-height, 32px)
   ) !important;
 }
 
 @media (max-width: 935px) {
+  #guide-spacer.ytmusic-app,
+  ytmusic-app #guide-spacer,
+  ytmusic-app-layout #guide-spacer,
   ytmusic-app[is-bauhaus-sidenav-enabled] #guide-spacer.ytmusic-app {
-    margin-top: calc(var(--menu-bar-height, 36px)) !important;
+    margin-top: var(--menu-bar-height, 32px) !important;
   }
+  #mini-guide-spacer.ytmusic-app,
+  ytmusic-app #mini-guide-spacer,
+  ytmusic-app-layout #mini-guide-spacer,
   ytmusic-app[is-bauhaus-sidenav-enabled] #mini-guide-spacer.ytmusic-app {
     margin-top: calc(
-      var(--ytmusic-nav-bar-height) + var(--menu-bar-height, 36px)
+      var(--ytmusic-nav-bar-height, 64px) + var(--menu-bar-height, 32px)
     ) !important;
   }
 }
 
-ytmusic-app-layout > [slot='player-page'] {
-  margin-top: var(--menu-bar-height);
+/* Side drawer offset */
+tp-yt-app-drawer#drawer,
+tp-yt-app-drawer.ytmusic-app,
+tp-yt-app-drawer,
+ytmusic-app-layout > [slot='guide'] {
+  top: var(--menu-bar-height, 32px) !important;
+  height: calc(100vh - var(--menu-bar-height, 32px)) !important;
+}
+
+/* Guide content and renderer */
+ytmusic-guide-renderer {
   height: calc(
-    100vh - var(--menu-bar-height) - var(--ytmusic-nav-bar-height) -
-      var(--ytmusic-player-bar-height)
+    100vh - var(--menu-bar-height, 32px) - var(--ytmusic-nav-bar-height, 64px)
   ) !important;
 }
 
-ytmusic-guide-renderer {
+#guide-wrapper.ytmusic-app,
+ytmusic-guide-renderer #guide-content {
+  padding-top: 0 !important;
+}
+
+ytmusic-app-layout > [slot='player-page'] {
+  margin-top: var(--menu-bar-height, 32px);
   height: calc(
-    100vh - var(--menu-bar-height) - var(--ytmusic-nav-bar-height)
+    100vh - var(--menu-bar-height, 32px) - var(--ytmusic-nav-bar-height, 64px) -
+      var(--ytmusic-player-bar-height, 72px)
   ) !important;
 }
 

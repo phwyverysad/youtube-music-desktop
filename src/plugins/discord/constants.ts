@@ -1,7 +1,15 @@
 /**
  * Application ID registered by @th-ch/pear-desktop dev team
  */
-export const clientId = '1177081335727267940';
+export const DEFAULT_CLIENT_ID = '1177081335727267940';
+export const clientId = DEFAULT_CLIENT_ID;
+
+/**
+ * YouTube Music badge image URL used for smallImageKey and fallback artwork
+ */
+export const DEFAULT_YTM_LOGO_URL =
+  'https://music.youtube.com/img/favicon_144.png';
+
 /**
  * Throttle time for progress updates in milliseconds
  */

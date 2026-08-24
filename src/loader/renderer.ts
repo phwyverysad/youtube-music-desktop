@@ -39,11 +39,21 @@ export const createContext = <Config extends PluginConfig>(
   },
 });
 
+const pluginStyleSheetsMap = new Map<string, CSSStyleSheet[]>();
+
 export const forceUnloadRendererPlugin = async (id: string) => {
   unregisterStyleMap[id]?.forEach((unregister) => unregister());
 
   delete unregisterStyleMap[id];
   delete loadedPluginMap[id];
+
+  const sheets = pluginStyleSheetsMap.get(id);
+  if (sheets) {
+    document.adoptedStyleSheets = document.adoptedStyleSheets.filter(
+      (sheet) => !sheets.includes(sheet),
+    );
+    pluginStyleSheetsMap.delete(id);
+  }
 
   const plugin = (await rendererPlugins())[id];
   if (!plugin) return;
@@ -93,6 +103,8 @@ export const forceLoadRendererPlugin = async (id: string) => {
 
         return styleSheet;
       });
+
+      pluginStyleSheetsMap.set(id, styleSheetList);
 
       document.adoptedStyleSheets = [
         ...document.adoptedStyleSheets,

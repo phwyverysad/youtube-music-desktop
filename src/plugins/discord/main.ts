@@ -3,7 +3,6 @@ import { app } from 'electron';
 import { registerCallback, SongInfoEvent } from '@/providers/song-info';
 import { createBackend } from '@/utils';
 
-import { TIME_UPDATE_DEBOUNCE_MS } from './constants';
 import { DiscordService } from './discord-service';
 
 import type { DiscordPluginConfig } from './index';
@@ -24,25 +23,25 @@ export const backend = createBackend<
     const config = await ctx.getConfig();
     discordService = new DiscordService(ctx.window, config);
 
+    // Always register callback so song changes update whenever Discord is connected
+    registerCallback((songInfo, event) => {
+      if (!discordService?.isConnected()) return;
+      const shouldForce =
+        event === SongInfoEvent.Seeked ||
+        event === SongInfoEvent.PlayOrPaused ||
+        event === SongInfoEvent.VideoSrcChanged;
+      discordService?.updateActivity(songInfo, shouldForce);
+      this.lastTimeUpdateSent = Date.now();
+    });
+
     if (config.enabled) {
-      ctx.window.once('ready-to-show', () => {
+      if (ctx.window.isVisible()) {
         discordService?.connect(!config.autoReconnect);
-
-        registerCallback((songInfo, event) => {
-          if (!discordService?.isConnected()) return;
-
-          if (event !== SongInfoEvent.TimeChanged) {
-            discordService?.updateActivity(songInfo);
-            this.lastTimeUpdateSent = Date.now();
-          } else {
-            const now = Date.now();
-            if (now - this.lastTimeUpdateSent > TIME_UPDATE_DEBOUNCE_MS) {
-              discordService?.updateActivity(songInfo);
-              this.lastTimeUpdateSent = now; // Record the time of this debounced update
-            }
-          }
+      } else {
+        ctx.window.once('ready-to-show', () => {
+          discordService?.connect(!config.autoReconnect);
         });
-      });
+      }
     }
 
     ctx.ipc.on('peard:player-api-loaded', () => {

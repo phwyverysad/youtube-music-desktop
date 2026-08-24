@@ -2,20 +2,21 @@ import { Client as DiscordClient } from '@xhayper/discord-rpc';
 import { ActivityType } from 'discord-api-types/v10';
 import is from 'electron-is';
 
-import { t } from '@/i18n';
+import { APPLICATION_NAME, t } from '@/i18n';
+import { getSongInfo, type SongInfo } from '@/providers/song-info';
 import { LoggerPrefix } from '@/utils';
 
-import { clientId, PROGRESS_THROTTLE_MS, TimerKey } from './constants';
+import { DEFAULT_CLIENT_ID, DEFAULT_YTM_LOGO_URL, TimerKey } from './constants';
 import { TimerManager } from './timer-manager';
 import {
   buildDiscordButtons,
+  formatStateText,
   padHangulFields,
   sanitizeActivityText,
   isSeek,
 } from './utils';
 
 import type { DiscordPluginConfig } from './index';
-import type { SongInfo } from '@/providers/song-info';
 import type { SetActivity } from '@xhayper/discord-rpc/dist/structures/ClientUser';
 
 // Public API definition for the Discord Service
@@ -76,7 +77,10 @@ export class DiscordService {
       this.rpc.removeAllListeners();
     }
 
-    this.rpc = new DiscordClient({ clientId });
+    const effectiveClientId =
+      this.config?.customClientId?.trim() || DEFAULT_CLIENT_ID;
+
+    this.rpc = new DiscordClient({ clientId: effectiveClientId });
 
     this.rpc.on('connected', () => {
       if (is.dev()) {
@@ -87,8 +91,9 @@ export class DiscordService {
 
     this.rpc.on('ready', () => {
       this.ready = true;
-      if (this.lastSongInfo && this.config) {
-        this.updateActivity(this.lastSongInfo);
+      const currentSong = this.lastSongInfo ?? getSongInfo();
+      if (currentSong && this.config) {
+        this.updateActivity(currentSong);
       }
     });
 
@@ -112,35 +117,58 @@ export class DiscordService {
   ): SetActivity {
     padHangulFields(songInfo);
 
+    const rawDetails = sanitizeActivityText(
+      songInfo.alternativeTitle ?? songInfo.title,
+    );
+    const rawState = formatStateText(songInfo, config.showAlbumInState);
+
+    const details = rawDetails;
+    const state = rawState;
+
+    let largeImageText: string | undefined;
+    if (songInfo.album && songInfo.album.trim()) {
+      largeImageText = sanitizeActivityText(songInfo.album);
+    } else if (songInfo.title && songInfo.title.trim()) {
+      largeImageText = sanitizeActivityText(songInfo.title);
+    }
+
     const activityInfo: SetActivity = {
-      type: ActivityType.Listening,
+      type: config.activityType ?? ActivityType.Listening,
       statusDisplayType: config.statusDisplayType,
-      details: sanitizeActivityText(
-        songInfo.alternativeTitle ?? songInfo.title,
-      ), // Song title
+      details,
       detailsUrl: songInfo.url ?? undefined,
-      state: sanitizeActivityText(songInfo.tags?.at(0) ?? songInfo.artist), // Artist name
-      stateUrl: songInfo.artistUrl,
-      largeImageKey: songInfo.imageSrc ?? undefined,
-      largeImageText: songInfo.album
-        ? sanitizeActivityText(songInfo.album)
-        : undefined,
+      state,
+      stateUrl: songInfo.artistUrl ?? undefined,
+      largeImageKey: songInfo.imageSrc || DEFAULT_YTM_LOGO_URL,
+      largeImageText,
       buttons: buildDiscordButtons(config, songInfo),
     };
 
-    // Handle paused state display
-    if (songInfo.isPaused) {
-      activityInfo.largeImageText = '⏸︎';
-    } else if (
-      !config.hideDurationLeft &&
-      songInfo.songDuration > 0 &&
+    if (config.showSmallImage !== false) {
+      activityInfo.smallImageKey = DEFAULT_YTM_LOGO_URL;
+      activityInfo.smallImageText = APPLICATION_NAME;
+    }
+
+    const timeDisplayMode =
+      config.timeDisplay ?? (config.hideDurationLeft ? 'none' : 'elapsed');
+
+    if (
+      timeDisplayMode !== 'none' &&
       typeof songInfo.elapsedSeconds === 'number'
     ) {
-      const songStartTime = Date.now() - (songInfo.elapsedSeconds * 1000);
+      const elapsedMs = songInfo.elapsedSeconds * 1000;
+      const songStartTime = Date.now() - elapsedMs;
       activityInfo.startTimestamp = Math.floor(songStartTime / 1000);
-      activityInfo.endTimestamp = Math.floor(
-        (songStartTime + (songInfo.songDuration * 1000)) / 1000,
-      );
+
+      if (
+        timeDisplayMode === 'remaining' &&
+        typeof songInfo.songDuration === 'number' &&
+        songInfo.songDuration > 0
+      ) {
+        const durationMs = songInfo.songDuration * 1000;
+        const endMs = songStartTime + durationMs;
+        activityInfo.endTimestamp = Math.floor(endMs / 1000);
+      }
     }
 
     return activityInfo;
@@ -286,8 +314,9 @@ export class DiscordService {
    * Handles throttling logic to avoid excessive updates.
    * Detects changes in song, pause state, or seeks for immediate updates.
    * @param songInfo - The current song information.
+   * @param forceUpdate - When true, forces immediate activity update (e.g. on seek).
    */
-  updateActivity(songInfo: SongInfo): void {
+  updateActivity(songInfo: SongInfo, forceUpdate: boolean = false): void {
     if (!this.config) return;
 
     if (!songInfo.title && !songInfo.artist) {
@@ -306,19 +335,38 @@ export class DiscordService {
       return;
     }
 
+    // When paused, clear Discord presence or schedule timeout if enabled
+    if (songInfo.isPaused) {
+      if (!this.config.activityTimeoutEnabled) {
+        this.clearActivity();
+        this.lastSongInfo = { ...songInfo };
+        this.timerManager.clear(TimerKey.ClearActivity);
+        return;
+      }
+      this.setActivityTimeout();
+      this.lastSongInfo = { ...songInfo };
+      return;
+    }
+
     const now = Date.now();
     const elapsedSeconds = songInfo.elapsedSeconds ?? 0;
 
+    const isFirstUpdate = this.lastSongInfo === undefined;
     const songChanged = songInfo.videoId !== this.lastSongInfo?.videoId;
     const pauseChanged = songInfo.isPaused !== this.lastSongInfo?.isPaused;
     const seeked =
+      !isFirstUpdate &&
       !songChanged &&
-      isSeek(this.lastSongInfo?.elapsedSeconds ?? 0, elapsedSeconds);
+      !songInfo.isPaused &&
+      (forceUpdate ||
+        isSeek(
+          this.lastSongInfo?.elapsedSeconds ?? 0,
+          elapsedSeconds,
+          this.lastProgressUpdate,
+          now,
+        ));
 
-    if (
-      (songChanged || pauseChanged || seeked) &&
-      this.lastSongInfo !== undefined
-    ) {
+    if (isFirstUpdate || songChanged || pauseChanged || seeked || forceUpdate) {
       this.timerManager.clear(TimerKey.UpdateTimeout);
 
       const activityInfo = this.buildActivityInfo(songInfo, this.config);
@@ -328,52 +376,16 @@ export class DiscordService {
           console.error(LoggerPrefix, 'Failed to set activity:', err),
         );
 
-      this.lastSongInfo.videoId = songInfo.videoId;
-      this.lastSongInfo.isPaused = songInfo.isPaused ?? false;
-      this.lastSongInfo.elapsedSeconds = elapsedSeconds;
+      this.lastSongInfo = { ...songInfo };
       this.lastProgressUpdate = now;
 
-      this.setActivityTimeout();
-    } else if (now - this.lastProgressUpdate > PROGRESS_THROTTLE_MS) {
-      this.timerManager.clear(TimerKey.UpdateTimeout);
-
-      const activityInfo = this.buildActivityInfo(songInfo, this.config);
-      this.rpc.user
-        ?.setActivity(activityInfo)
-        .catch((err) =>
-          console.error(LoggerPrefix, 'Failed to set throttled activity:', err),
-        );
-
-      this.lastProgressUpdate = now;
       this.setActivityTimeout();
     } else {
-      const remainingThrottle =
-        PROGRESS_THROTTLE_MS - (now - this.lastProgressUpdate);
-      const songInfoSnapshot = { ...songInfo };
-
-      this.timerManager.set(
-        TimerKey.UpdateTimeout,
-        () => {
-          if (
-            this.lastSongInfo?.videoId === songInfoSnapshot.videoId &&
-            this.lastSongInfo?.isPaused === songInfoSnapshot.isPaused &&
-            this.config
-          ) {
-            const activityInfo = this.buildActivityInfo(
-              songInfoSnapshot,
-              this.config,
-            );
-            this.rpc.user?.setActivity(activityInfo);
-            this.lastProgressUpdate = Date.now();
-            this.lastSongInfo.elapsedSeconds =
-              songInfoSnapshot.elapsedSeconds ?? 0;
-            this.setActivityTimeout();
-          }
-        },
-        remainingThrottle,
-      );
+      // Normal playback progress: update local cache without sending redundant RPC packets
+      if (this.lastSongInfo) {
+        this.lastSongInfo.elapsedSeconds = elapsedSeconds;
+      }
     }
-    this.lastSongInfo = { ...songInfo };
   }
 
   /**
@@ -394,11 +406,27 @@ export class DiscordService {
    * @param newConfig - The new plugin configuration.
    */
   onConfigChange(newConfig: DiscordPluginConfig): void {
+    const previousClientId =
+      this.config?.customClientId?.trim() || DEFAULT_CLIENT_ID;
+    const newClientId = newConfig.customClientId?.trim() || DEFAULT_CLIENT_ID;
+
     this.config = newConfig;
     this.autoReconnect = newConfig.autoReconnect ?? true;
 
-    if (this.lastSongInfo && this.ready && this.rpc.isConnected) {
-      this.updateActivity(this.lastSongInfo);
+    if (previousClientId !== newClientId) {
+      this.disconnect();
+      this.initializeRpc();
+      if (newConfig.enabled) {
+        this.connect(!newConfig.autoReconnect);
+      }
+      return;
+    }
+
+    if (this.ready && this.rpc.isConnected) {
+      const currentSong = this.lastSongInfo ?? getSongInfo();
+      if (currentSong) {
+        this.updateActivity(currentSong);
+      }
     }
 
     this.setActivityTimeout();

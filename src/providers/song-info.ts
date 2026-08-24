@@ -173,6 +173,7 @@ export enum SongInfoEvent {
   VideoSrcChanged = 'peard:video-src-changed',
   PlayOrPaused = 'peard:play-or-paused',
   TimeChanged = 'peard:time-changed',
+  Seeked = 'peard:seeked',
 }
 
 // This variable will be filled with the callbacks once they register
@@ -187,16 +188,19 @@ export const registerCallback = (callback: SongInfoCallback) => {
   callbacks.add(callback);
 };
 
+let currentSongInfo: SongInfo | null = null;
+
+export const getSongInfo = (): SongInfo | null => currentSongInfo;
+
 const registerProvider = (win: BrowserWindow) => {
   const dataMutex = new Mutex();
-  let songInfo: SongInfo | null = null;
 
   // This will be called when the song-info-front finds a new request with song data
   ipcMain.on('peard:video-src-changed', async (_, data: GetPlayerResponse) => {
     const tempSongInfo = await dataMutex.runExclusive<SongInfo | null>(
       async () => {
-        songInfo = await handleData(data, win);
-        return songInfo;
+        currentSongInfo = await handleData(data, win);
+        return currentSongInfo;
       },
     );
 
@@ -216,14 +220,14 @@ const registerProvider = (win: BrowserWindow) => {
       }: { isPaused: boolean; elapsedSeconds: number },
     ) => {
       const tempSongInfo = await dataMutex.runExclusive<SongInfo | null>(() => {
-        if (!songInfo) {
+        if (!currentSongInfo) {
           return null;
         }
 
-        songInfo.isPaused = isPaused;
-        songInfo.elapsedSeconds = elapsedSeconds;
+        currentSongInfo.isPaused = isPaused;
+        currentSongInfo.elapsedSeconds = elapsedSeconds;
 
-        return songInfo;
+        return currentSongInfo;
       });
 
       if (tempSongInfo) {
@@ -236,18 +240,36 @@ const registerProvider = (win: BrowserWindow) => {
 
   ipcMain.on('peard:time-changed', async (_, seconds: number) => {
     const tempSongInfo = await dataMutex.runExclusive<SongInfo | null>(() => {
-      if (!songInfo) {
+      if (!currentSongInfo) {
         return null;
       }
 
-      songInfo.elapsedSeconds = seconds;
+      currentSongInfo.elapsedSeconds = seconds;
 
-      return songInfo;
+      return currentSongInfo;
     });
 
     if (tempSongInfo) {
       for (const c of callbacks) {
         c(tempSongInfo, SongInfoEvent.TimeChanged);
+      }
+    }
+  });
+
+  ipcMain.on('peard:seeked', async (_, seconds: number) => {
+    const tempSongInfo = await dataMutex.runExclusive<SongInfo | null>(() => {
+      if (!currentSongInfo) {
+        return null;
+      }
+
+      currentSongInfo.elapsedSeconds = Math.floor(seconds);
+
+      return currentSongInfo;
+    });
+
+    if (tempSongInfo) {
+      for (const c of callbacks) {
+        c(tempSongInfo, SongInfoEvent.Seeked);
       }
     }
   });
