@@ -1,8 +1,8 @@
 <div align="center">
 
-# 🎵 YouTube Music Desktop
+# YouTube Music Desktop
 
-**แอปพลิเคชัน YouTube Music สำหรับ Desktop พร้อมระบบ Plugins ปรับแต่งเสียง บล็อกโฆษณา และฟังก์ชันการควบคุมระดับสูง**
+**แอปพลิเคชัน YouTube Music สำหรับ Desktop พร้อมระบบ Plugins ปรับแต่งเสียง บล็อกโฆษณา และการควบคุมระดับสูง**
 
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-0078D6?style=flat-square&logo=windows&logoColor=white)](https://github.com/phwyverysad/youtube-music-desktop)
 [![Language](https://img.shields.io/badge/Language-TypeScript%20%7C%20Electron-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
@@ -20,66 +20,64 @@
 
 ## ภาพรวม
 
-**YouTube Music Desktop** คือโปรแกรมเล่นเพลง YouTube Music แบบสแตนด์อโลนสำหรับ Desktop (Windows, macOS, Linux) พัฒนาด้วย **Electron + TypeScript + Solid.js** โดยมุ่งเน้นการมอบประสบการณ์การฟังเพลงที่ไร้รอยต่อ รวดเร็ว ไร้โฆษณารบกวน พร้อมระบบเสริม (Plugins Ecosystem) มากมายที่ช่วยให้คุณควบคุมเสียง เนื้อเพลง คีย์ลัด และการเชื่อมต่อกับแอปพลิเคชันภายนอกได้อย่างอิสระ
+YouTube Music Desktop คือแอปพลิเคชันเล่นเพลง YouTube Music แบบสแตนด์อโลนสำหรับ Desktop (Windows, macOS, Linux) พัฒนาด้วย Electron, TypeScript และ Solid.js ออกแบบมาเพื่อเพิ่มประสิทธิภาพการฟังเพลง ไม่มีโฆษณาคั่น พร้อมระบบ Plugins ปรับแต่งเสียงและควบคุมการทำงานระดับระบบ
 
 ---
 
 ## ฟีเจอร์หลัก
 
-### 🎵 การเล่นเพลง & ปลั๊กอินเสริมยอดนิยม (Plugins & Playback)
-* **AdBlocker ในตัว**: บล็อกโฆษณาวิดีโอและแบนเนอร์ทั้งหมดโดยอัตโนมัติ ฟังเพลงได้ต่อเนื่องไม่มีสะดุด
-* **Synced Lyrics**: แสดงเนื้อเพลงแบบซิงโครไนซ์วิ่งตามจังหวะเพลง รองรับทั้ง MusixMatch, YTMusic และไฟล์ LRC
-* **Discord Rich Presence**: แสดงเพลงที่กำลังเล่น ชื่อศิลปิน อัลบั้ม และสถานะ Progress bar บนโปรไฟล์ Discord ของคุณแบบ Real-time
-* **Music Downloader**: ดาวน์โหลดเพลงหรือเพลย์ลิสต์ลงเครื่องในรูปแบบ MP3/AAC ได้โดยตรง
-* **Music Together**: ฟังเพลงไปพร้อมๆ กันกับเพื่อนแบบเรียลไทม์ผ่านระบบ Peer-to-Peer / Room
+### การเล่นเพลงและปลั๊กอิน
+* **AdBlocker**: บล็อกโฆษณาวิดีโอและแบนเนอร์ทั้งหมดโดยอัตโนมัติ
+* **Synced Lyrics**: แสดงเนื้อเพลงวิ่งตามจังหวะแบบเรียลไทม์
+* **Discord Rich Presence**: แสดงสถานะเพลงและเวลาบน Discord
+* **Music Downloader**: ดาวน์โหลดเพลงและเพลย์ลิสต์ลงเครื่อง
+* **Music Together**: ระบบฟังเพลงพร้อมกันกับผู้อื่นแบบเรียลไทม์
 
-### 🎛️ ระบบเสียง & การแสดงผล (Audio & Visuals)
-* **Equalizer (EQ)**: ปรับแต่งย่านความถี่เสียงได้ละเอียด พร้อมพรีเซ็ตสำเร็จรูป (Rock, Pop, Bass Boost, Flat ฯลฯ)
-* **Skip Silences**: ข้ามช่วงเงียบต้นเพลง/ท้ายเพลงโดยอัตโนมัติ ไม่ต้องเสียเวลารอ
-* **Crossfade**: ผสมผสานช่วงต่อระหว่างเพลงแบบไร้รอยต่อ (Smooth transition)
-* **Visualizer**: แสดงกราฟิกคลื่นเสียง (Waveform / Butterchurn) ตอบสนองตามจังหวะดนตรี
-* **Precise Volume Control**: ปรับระดับเสียงได้ละเอียดด้วย Scroll wheel หรือคีย์ลัด ป้องกันเสียงดังกระชาก
+### ระบบเสียงและการแสดงผล
+* **Equalizer**: ปรับแต่งย่านความถี่เสียงและพรีเซ็ตสำเร็จรูป
+* **Skip Silences**: ข้ามช่วงเงียบต้นเพลงและท้ายเพลงอัตโนมัติ
+* **Crossfade**: ปรับการเปลี่ยนเพลงให้สมูทต่อเนื่อง
+* **Visualizer**: กราฟิกคลื่นเสียงตอบสนองตามจังหวะดนตรี
+* **Precise Volume**: ปรับระดับเสียงได้อย่างละเอียด
 
-### ⚡ ความสะดวก & การควบคุมระดับระบบ (Control & Utilities)
-* **Global Shortcuts & Media Keys**: รองรับปุ่ม Multimedia บนคีย์บอร์ดทุกชนิด (Play/Pause, Next, Prev, Volume) แม้โปรแกรมจะพับย่ออยู่
-* **System Tray & Mini Player**: ย่อโปรแกรมลง System Tray และควบคุมการเล่นเพลงผ่านปุ่มลัด Taskbar
-* **Windows Interactive Toast Notifications**: แจ้งเตือนชื่อเพลงเมื่อเปลี่ยนแทร็ก พร้อมปุ่มกด Play/Pause/Next จากหน้าต่างแจ้งเตือนของ Windows
-* **Custom Output Device**: สลับและเลือกอุปกรณ์ขับเสียง (ลำโพง / หูฟัง) ได้โดยตรงจากในโปรแกรม
-* **Do Not Track & Privacy**: ปกป้องความเป็นส่วนตัว บล็อก Telemetry และ Tracking ต่างๆ
+### การควบคุมและระบบ
+* **Global Shortcuts**: ควบคุมการเล่นเพลงผ่านปุ่มคีย์บอร์ดจากทุกหน้าต่าง
+* **System Tray & Mini Player**: ย่อโปรแกรมลง Tray และควบคุมผ่าน Taskbar
+* **Windows Notifications**: แจ้งเตือนชื่อเพลงและกดเปลี่ยนเพลงจากการแจ้งเตือน
+* **Custom Output Device**: เลือกอุปกรณ์ขับเสียงได้โดยตรงจากโปรแกรม
+* **Privacy First**: บล็อก Telemetry และไม่มีการเก็บข้อมูลผู้ใช้
 
 ---
 
 ## รูปแบบตัวติดตั้ง
 
-โปรเจกต์นี้มีตัวเลือกการใช้งานบน Windows ให้เลือก 3 รูปแบบตามความต้องการ:
-
 | รูปแบบ | ไฟล์ | ขนาด | คำอธิบาย |
 | :--- | :--- | :---: | :--- |
-| **🚀 Portable** | `YouTube Music 3.12.0.exe` | ~98 MB | **ไฟล์เดียวเปิดใช้งานได้ทันที** ไม่ต้องติดตั้ง พกพาใส่ USB แฟลชไดรฟ์ไปใช้เครื่องอื่นได้สะดวก |
-| **📦 Full Installer** | `YouTube Music Setup 3.12.0.exe` | ~98 MB | **ตัวติดตั้งออฟไลน์สมบูรณ์** ติดตั้งลง `C:\Program Files` สร้างทางลัดหน้า Desktop และ Start Menu |
-| **⚡ Web Installer** | `YouTube Music Web Setup 3.12.0.exe` | ~0.66 MB | **ตัวติดตั้งขนาดเล็กพิเศษ (670 KB)** ดาวน์โหลดแพ็กเกจขณะติดตั้ง เหมาะสำหรับการแชร์ไฟล์ขนาดเบา |
+| **Portable** | `YouTube Music 3.12.0.exe` | ~98 MB | ไฟล์เดี่ยวเปิดใช้งานได้ทันที ไม่ต้องติดตั้ง พกพาใส่ USB ได้ |
+| **Full Installer** | `YouTube Music Setup 3.12.0.exe` | ~98 MB | ตัวติดตั้งออฟไลน์ ติดตั้งลง `C:\Program Files` และสร้างทางลัดบน Desktop |
+| **Web Installer** | `YouTube Music Web Setup 3.12.0.exe` | ~0.66 MB | ตัวติดตั้งขนาดเล็กพิเศษ (670 KB) ดาวน์โหลดข้อมูลระหว่างติดตั้ง |
 
 ---
 
 ## การใช้งาน
 
 1. ดาวน์โหลดไฟล์เวอร์ชันล่าสุดจากหน้า [Releases](https://github.com/phwyverysad/youtube-music-desktop/releases)
-2. **สำหรับ Portable**: ดับเบิ้ลคลิกไฟล์ `YouTube Music 3.12.0.exe` เพื่อเริ่มฟังเพลงได้ทันที
-3. **สำหรับ Installer**: ดับเบิ้ลคลิกเพื่อติดตั้ง โปรแกรมจะติดตั้งไปยัง `C:\Program Files\YouTube Music` และสร้างทางลัดบน Desktop ให้อัตโนมัติ
-4. เข้าสู่ระบบด้วยบัญชี Google/YouTube ของคุณเพื่อใช้งานเพลย์ลิสต์ส่วนตัว
-5. คลิกที่เมนู **Plugins** ด้านบนเพื่อเปิดใช้งานฟังก์ชันเสริมต่างๆ เช่น Discord RPC, Equalizer, Synced Lyrics ตามต้องการ
+2. สำหรับ Portable: เปิดไฟล์ `YouTube Music 3.12.0.exe` เพื่อใช้งานได้ทันที
+3. สำหรับ Installer: ติดตั้งลงเครื่อง โปรแกรมจะติดตั้งไปที่ `C:\Program Files\YouTube Music` และสร้างทางลัดหน้า Desktop
+4. เข้าสู่ระบบด้วยบัญชี Google เพื่อใช้งานเพลย์ลิสต์ส่วนตัว
+5. จัดการเปิดหรือปิดฟังก์ชันเสริมได้ที่เมนู Plugins
 
 ---
 
 ## การคอมไพล์จาก Source Code
 
 ### สิ่งที่จำเป็นต้องมี
-* **Node.js**: เวอร์ชัน 22.0.0 ขึ้นไป
-* **pnpm**: เวอร์ชัน 11.0.0 ขึ้นไป
-* **Git**
+* Node.js 22.0.0 ขึ้นไป
+* pnpm 11.0.0 ขึ้นไป
+* Git
 
 ### ขั้นตอนการคอมไพล์
-1. โคลนคลังข้อมูล (Repository):
+1. โคลนคลังข้อมูล:
    ```bash
    git clone https://github.com/phwyverysad/youtube-music-desktop.git
    cd youtube-music-desktop
@@ -90,37 +88,35 @@
    pnpm install
    ```
 
-3. รันในโหมดพัฒนา (Development Mode):
+3. รันในโหมดพัฒนา:
    ```bash
    pnpm dev
    ```
 
-4. คอมไพล์โปรเจกต์และสร้างแพ็กเกจตัวติดตั้ง (Windows):
+4. คอมไพล์โปรเจกต์ (Windows):
    ```bash
-   # คอมไพล์สร้างทั้ง Portable, Full Installer และ Web Installer
    pnpm clean
    pnpm build
    pnpm electron-builder --win portable:x64 nsis:x64 nsis-web:x64 -p never
    ```
-   *ไฟล์ผลลัพธ์ทั้งหมดจะอยู่ในโฟลเดอร์ `pack/`*
 
 ---
 
 ## ความปลอดภัยและประสิทธิภาพ
 
-* **รวดเร็วและใช้หน่วยความจำอย่างคุ้มค่า**: สร้างด้วยสถาปัตยกรรม Vite + Electron ล่าสุด พร้อม Solid.js ที่ไม่สร้าง Virtual DOM overhead
-* **ปราศจาก Bloatware & Spyware**: ไม่มีโค้ดแฝง ไม่มีการเก็บสถิติผู้ใช้ (No telemetry tracking)
-* **โอเพนซอร์ส 100%**: โค้ดทั้งหมดเปิดเผยและผ่านการตรวจสอบอย่างละเอียด
+* **ทำงานรวดเร็ว**: สถาปัตยกรรม Vite + Electron พร้อม Solid.js ใช้ทรัพยากรต่ำ
+* **ไม่มีโค้ดแฝง**: ไม่มีการส่งข้อมูลสถิติหรือ Tracking ใดๆ ออกนอกเครื่อง
+* **โอเพนซอร์ส**: ตรวจสอบซอร์สโค้ดได้ทั้งหมด
 
 ---
 
 ## สัญญาอนุญาต
 
-โปรเจกต์นี้เผยแพร่ภายใต้สัญญาอนุญาต **MIT License**
+โปรเจกต์นี้เผยแพร่ภายใต้สัญญาอนุญาต MIT License
 
 ```
 MIT License - Copyright (c) 2026 phwyverysad
 ```
 
 > [!NOTE]
-> **ข้อสงวนสิทธิ์ (Disclaimer)**: ซอฟต์แวร์นี้เป็นโครงการอิสระ (Unofficial Desktop Client) ไม่มีส่วนเกี่ยวข้อง ได้รับการสนับสนุน หรือรับรองโดย Google LLC หรือ YouTube แต่อย่างใด เครื่องหมายการค้าทั้งหมดเป็นกรรมสิทธิ์ของเจ้าของลิขสิทธิ์
+> ข้อสงวนสิทธิ์ (Disclaimer): ซอฟต์แวร์นี้เป็นโครงการอิสระ (Unofficial Desktop Client) ไม่มีส่วนเกี่ยวข้อง ได้รับการสนับสนุน หรือรับรองโดย Google LLC หรือ YouTube เครื่องหมายการค้าทั้งหมดเป็นกรรมสิทธิ์ของเจ้าของลิขสิทธิ์
